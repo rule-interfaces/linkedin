@@ -182,7 +182,7 @@ extension LinkedIn.API.Test.Unit {
 }
 
 extension LinkedIn.API.Test.Integration {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the root built over the served fake answers each call as the implementation does`() async throws {
         let linkedin = LinkedIn.API(sending: LinkedIn.API.served(.holding(pages: [.invented(12)], posts: [.invented(1, video: "urn:li:video:V")])))
 
@@ -196,7 +196,7 @@ extension LinkedIn.API.Test.Integration {
         #expect(try await linkedin.posts.list(.init(author: "urn:li:organization:12")).elements.map(\.video) == ["urn:li:video:V"])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the URN of a new post is read from the header x-restli-id`() async throws {
         let served = LinkedIn.API.served(.holding())
         let call = LinkedIn.API.Call.posts(.create(.init(text: "A film", author: "urn:li:organization:12", video: nil)))
@@ -209,7 +209,7 @@ extension LinkedIn.API.Test.Integration {
         #expect(try await linkedin.posts.create(.init(text: "A film", author: "urn:li:organization:12", video: nil)) == "urn:li:share:1")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a part's tag is read from its ETag over the served fake of the parts`() async throws {
         let uploads = LinkedIn.Uploads(sending: LinkedIn.Uploads.served(.holding))
         let part = LinkedIn.Upload.Part(address: IETF.RFC.`3986`.URI(unchecked: "https://www.linkedin.com/dms-uploads/V/0"), first: 0, last: 2)
@@ -217,7 +217,7 @@ extension LinkedIn.API.Test.Integration {
         #expect(try await uploads.send(bytes("abc"), of: part) == "part-3")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a refusal is LinkedIn's error with the status, an OAuth error included`() async {
         let linkedin = LinkedIn.API(sending: LinkedIn.API.served(.holding()))
 
@@ -229,7 +229,7 @@ extension LinkedIn.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a refusal whose body is not LinkedIn's error keeps its status, and an OAuth error is read as code and message`() async {
         let oauth = LinkedIn.API { _ in
             var response = HTTP.Router.Response(status: .badRequest)
@@ -251,7 +251,7 @@ extension LinkedIn.API.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a page of posts reads a post whose content has no media as a post with no video`() async throws {
         let linkedin = LinkedIn.API { _ in
             var response = HTTP.Router.Response(status: .ok)
@@ -271,7 +271,7 @@ extension LinkedIn.API.Test.Integration {
         #expect(posts.map(\.video) == [nil, nil, "urn:li:video:V"])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `a call sent through the answer equals the implementation called directly`() async {
         let linkedin = LinkedIn.API.holding(pages: [.invented(12)])
         let organizations = Interface.Path<LinkedIn.API, LinkedIn.API>.root.appending(LinkedIn.API.Structure.organizations.self)
@@ -282,7 +282,7 @@ extension LinkedIn.API.Test.Integration {
         #expect(await LinkedIn.API.Laws.answers(LinkedIn.Videos.Retrieve.self, .init(id: "urn:li:video:V"), at: videos, as: linkedin))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `the recording double of the root records each call as the root's call`() async throws {
         let recording = Interface.Recording<LinkedIn.API.Call>()
         let linkedin = LinkedIn.API(answering: Interface.Recorded(LinkedIn.API.holding(pages: [.invented(12)]), in: recording))

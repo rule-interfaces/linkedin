@@ -22,7 +22,7 @@
     }
 
     extension LinkedIn.Version.Test.Integration {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the client sends REST calls to the API with the token and the versions, and token calls to www without them`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = LinkedIn.API.served(.holding(pages: [.invented(12)]))
@@ -44,7 +44,7 @@
             #expect(requests[1].headers[LinkedIn.Version.field].isEmpty)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a part goes to its own address over a client without a token`() async throws {
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = LinkedIn.Uploads.served(.holding)
