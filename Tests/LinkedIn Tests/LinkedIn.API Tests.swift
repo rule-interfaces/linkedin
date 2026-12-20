@@ -8,8 +8,8 @@ import Interface
 import Interface_Test_Support
 import LinkedIn
 import LinkedIn_Test_Support
-import MCP
-import MCP_Interface
+import Model_Context_Protocol_Interface
+import Model_Context_Protocol_Server
 import Testing
 
 extension LinkedIn.API {
@@ -170,7 +170,7 @@ extension LinkedIn.API.Test.Unit {
 
     @Test
     func `the MCP tools of the root are named by the path to each operation`() {
-        let tools = MCP.Server.Tool.tools(of: LinkedIn.API.holding())
+        let tools = ModelContextProtocol.Server.Tool.tools(of: LinkedIn.API.holding())
 
         #expect(
             tools.map(\.definition.name) == [
