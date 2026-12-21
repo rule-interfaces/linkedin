@@ -77,14 +77,7 @@ let package = Package(
         .target(
             name: "LinkedIn Test Support",
             dependencies: [
-                .target(name: "LinkedIn"),
-                .product(name: "Interface", package: "interface"),
-                .product(name: "Interface Test Support", package: "interface"),
-                .product(name: "HTTP", package: "http"),
-                .product(name: "HTTP Router", package: "http-router"),
-                .product(name: "HTTP Router Interface", package: "http-router"),
-                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
+                .target(name: "LinkedIn")
             ]
         ),
         .testTarget(
