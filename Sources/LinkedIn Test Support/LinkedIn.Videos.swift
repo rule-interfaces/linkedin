@@ -1,5 +1,3 @@
-import IETF_RFC_3986
-import IETF_RFC_9110
 public import LinkedIn
 
 extension LinkedIn.Videos {
