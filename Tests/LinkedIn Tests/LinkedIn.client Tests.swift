@@ -24,6 +24,7 @@
     extension LinkedIn.Version.Test.Integration {
         @Test(.timeLimit(.minutes(1)))
         func `the client sends REST calls to the API with the token and the versions, and token calls to www without them`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = LinkedIn.API.served(.holding(pages: [.invented(12)]))
             let network = HTTP.Client.answered { request in
@@ -46,6 +47,7 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `a part goes to its own address over a client without a token`() async throws {
+            // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
             let asked = Mutex<[HTTP.Router.Request]>([])
             let fake = LinkedIn.Uploads.served(.holding)
             let network = HTTP.Client.answered { request in
