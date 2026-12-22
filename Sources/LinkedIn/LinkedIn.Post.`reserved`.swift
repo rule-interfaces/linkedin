@@ -4,9 +4,11 @@ extension LinkedIn.Post {
     public static func commentary(_ text: String) -> String {
         var result = ""
         var previous: Character? = nil
-        let characters = Array(text)
-        for (index, character) in characters.enumerated() {
-            let next = index + 1 < characters.count ? characters[index + 1] : nil
+        var index = text.startIndex
+        while index < text.endIndex {
+            let character = text[index]
+            index = text.index(after: index)
+            let next = index < text.endIndex ? text[index] : nil
             let hashtag =
                 character == "#" && (previous.map(\.isWhitespace) ?? true)
                 && (next?.isLetter == true || next?.isNumber == true)

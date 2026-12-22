@@ -25,6 +25,10 @@ extension LinkedIn.Post {
 
 extension LinkedIn.Post.ID {
     public var address: IETF.RFC.`3986`.URI {
-        IETF.RFC.`3986`.URI(unchecked: "https://www.linkedin.com/feed/update/" + rawValue + "/")
+        var address = "https://www.linkedin.com/feed/update/"
+        address.reserveCapacity(address.utf8.count + rawValue.utf8.count + 1)
+        address += rawValue
+        address += "/"
+        return IETF.RFC.`3986`.URI(unchecked: address)
     }
 }
