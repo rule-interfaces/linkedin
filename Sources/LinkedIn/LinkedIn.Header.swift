@@ -46,3 +46,6 @@ extension LinkedIn.Header: Coding {
         buffer.content = nil
     }
 }
+
+extension LinkedIn.Header: Swift.Equatable where Value: Swift.Equatable {}
+extension LinkedIn.Header: Swift.Hashable where Value: Swift.Hashable {}

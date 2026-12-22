@@ -296,3 +296,35 @@ extension LinkedIn.API.Test.Integration {
         )
     }
 }
+
+extension LinkedIn.API.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `an error with no words of its own takes the OAuth ones, then the code, then the service number`() {
+        func read(code: String?, service: Cardinal?, error: String?) -> LinkedIn.Error {
+            LinkedIn.Error(LinkedIn.Error.Fields(code: code, message: nil, service: service, error: error, explanation: nil))
+        }
+
+        #expect(read(code: nil, service: nil, error: "invalid_grant") == LinkedIn.Error(code: "invalid_grant", message: ""))
+        #expect(read(code: "NOT_FOUND", service: 65600, error: nil) == LinkedIn.Error(code: "NOT_FOUND", message: ""))
+        #expect(read(code: nil, service: 65600, error: nil) == LinkedIn.Error(code: "65600", message: ""))
+        #expect(read(code: nil, service: nil, error: nil) == LinkedIn.Error(code: "", message: ""))
+    }
+
+    @Test
+    func `a role over a Page is about the organization, or else the target`() {
+        let targeted = LinkedIn.Organization.Access(organization: nil, target: "urn:li:organization:12", role: nil, state: nil)
+        let both = LinkedIn.Organization.Access(organization: "urn:li:organization:7", target: "urn:li:organization:12", role: nil, state: nil)
+
+        #expect(targeted.id == 12)
+        #expect(both.id == 7)
+    }
+
+    @Test(arguments: ["ADMINISTRATOR", "urn:li:organization:12"])
+    func `a word of LinkedIn's is read from text and written back unchanged`(text: String) {
+        #expect(LinkedIn.Organization.Role(text).description == text)
+        #expect(LinkedIn.Organization.State(text).description == text)
+        #expect(LinkedIn.URN(text).rawValue == text)
+        #expect(LinkedIn.Version(text).rawValue == text)
+        #expect(LinkedIn.Video.Status(text).description == text)
+    }
+}

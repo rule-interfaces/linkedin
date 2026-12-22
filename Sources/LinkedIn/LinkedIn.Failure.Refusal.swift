@@ -48,3 +48,6 @@ extension LinkedIn.Failure.Refusal: Coding {
         buffer.content = text.map(Byte.init(bitPattern:))
     }
 }
+
+extension LinkedIn.Failure.Refusal: Swift.Equatable {}
+extension LinkedIn.Failure.Refusal: Swift.Hashable {}
