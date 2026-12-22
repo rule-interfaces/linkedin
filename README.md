@@ -1,22 +1,136 @@
 # linkedin
 
-Use this package when a program posts on a LinkedIn Page through LinkedIn's REST API and you want each call as one typed value. `LinkedIn.API` is the root of the interfaces: `tokens` is the contract `LinkedIn.Tokens` with `exchange`, `organizations` is `LinkedIn.Organizations` with `access` and `retrieve`, `videos` is `LinkedIn.Videos` with `initialize`, `finalize` and `retrieve`, and `posts` is `LinkedIn.Posts` with `create` and `list`. A call anywhere in LinkedIn is one value, such as `.videos(.retrieve(id: "urn:li:video:V"))`, and `LinkedIn.API.router` prints it as a request and reads the request back. Build the client with `LinkedIn.API(over: try LinkedIn.client(access: token, version: version, over: transport))` from the product `LinkedIn HTTP Client` with the trait `HTTPClient`; before consent, `access` is `nil`. The parts of a video go to the addresses LinkedIn gives for them, through `LinkedIn.Uploads`, an interface of its own that is built over a client without a token: `LinkedIn.Uploads(over: transport)`. `LinkedIn.Consent` is the address where a member signs in, a value and not a call. `LinkedIn Test Support` holds invented values, an implementation that holds Pages and posts in memory, the served fakes and the laws as functions. The package follows the pattern of rule-codes/stripe.
+LinkedIn's REST API as one typed interface: each call is one value, printed as a request and read back.
 
-## What is written, and what follows
+Class: composition.
 
-- Per operation, the requirement in the `@Interface` protocol and one typed route, `static var route: HTTP.Route<Input>`, as an extension of the operation's symbol (`LinkedIn.Videos.Retrieve`): a method, a fixed path, and one part per parameter in the order of the parameters. A fixed query pair, such as `action=initializeUpload` or the finder `q=author`, is an `HTTP.Query.Pair` and takes no place.
-- Per type, its coders by the macros `@Coded` of json and `@Form` of form, with LinkedIn's names in `@Named`. An identifier is a `RawRepresentable` string (a URN) or number (a Page), which gives it its coders.
-- Once for the vendor, `LinkedIn.Failure` as an `HTTP.Failure`, and `LinkedIn.client(access:version:over:)`: the two origins, the bearer token and the version headers. An output that comes from a header, the URN of a new post in `x-restli-id` and the ETag of a part, is `HTTP.Reply.Coded` through `LinkedIn.Header`, and the operation names that reply because the same type is also a JSON value.
-- Every other thing follows: each operation's reply from its output's JSON coder, the router of every call (`extension LinkedIn.API: HTTP.Interface {}`), the client from a send function or a transport, `HTTP.answer(request, with: implementation)` for a server or a fake, the test doubles of interface and the tools of mcp.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-interfaces/linkedin", branch: "main")`
+- `.product(name: "LinkedIn", package: "linkedin")`
+- `.product(name: "LinkedIn HTTP Client", package: "linkedin")`
+- `.product(name: "LinkedIn Test Support", package: "linkedin")`
+
+## Products
+
+- `LinkedIn` (library)
+- `LinkedIn HTTP Client` (library)
+- `LinkedIn Test Support` (library)
+
+## Traits
+
+- `HTTPClient`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### LinkedIn
+
+- `LinkedIn` (enum)
+- `LinkedIn.API` (struct)
+- `LinkedIn.API.Interface` (protocol)
+- `LinkedIn.Action` (struct)
+- `LinkedIn.Consent` (struct)
+- `LinkedIn.Credential` (struct)
+- `LinkedIn.Elements` (struct)
+- `LinkedIn.Error` (struct)
+- `LinkedIn.Error.Fields` (struct)
+- `LinkedIn.Failure` (enum)
+- `LinkedIn.Failure.Refusal` (struct)
+- `LinkedIn.Failure.Refusal.Body` (typealias)
+- `LinkedIn.Failure.Refusal.Buffer` (typealias)
+- `LinkedIn.Failure.Refusal.Failure` (typealias)
+- `LinkedIn.Failure.Refusal.Input` (typealias)
+- `LinkedIn.Failure.Refusal.Output` (typealias)
+- `LinkedIn.Header` (struct)
+- `LinkedIn.Header.Body` (typealias)
+- `LinkedIn.Header.Buffer` (typealias)
+- `LinkedIn.Header.Failure` (typealias)
+- `LinkedIn.Header.Input` (typealias)
+- `LinkedIn.Header.Output` (typealias)
+- `LinkedIn.Organization` (struct)
+- `LinkedIn.Organization.Access` (struct)
+- `LinkedIn.Organization.Access.Query` (struct)
+- `LinkedIn.Organization.ID` (struct)
+- `LinkedIn.Organization.Role` (struct)
+- `LinkedIn.Organization.State` (struct)
+- `LinkedIn.Organizations` (struct)
+- `LinkedIn.Organizations.Interface` (protocol)
+- `LinkedIn.Post` (struct)
+- `LinkedIn.Post.Content` (struct)
+- `LinkedIn.Post.Content.Media` (struct)
+- `LinkedIn.Post.Create` (struct)
+- `LinkedIn.Post.Distribution` (struct)
+- `LinkedIn.Post.Distribution.Feed` (enum)
+- `LinkedIn.Post.ID` (struct)
+- `LinkedIn.Post.Lifecycle` (enum)
+- `LinkedIn.Post.Query` (struct)
+- `LinkedIn.Post.Query.Order` (enum)
+- `LinkedIn.Post.Visibility` (enum)
+- `LinkedIn.Posts` (struct)
+- `LinkedIn.Posts.Interface` (protocol)
+- `LinkedIn.Token` (struct)
+- `LinkedIn.Token.Grant` (struct)
+- `LinkedIn.Token.Grant.Kind` (enum)
+- `LinkedIn.Tokens` (struct)
+- `LinkedIn.Tokens.Interface` (protocol)
+- `LinkedIn.URN` (struct)
+- `LinkedIn.Upload` (struct)
+- `LinkedIn.Upload.Part` (struct)
+- `LinkedIn.Upload.Part.Tag` (struct)
+- `LinkedIn.Uploads` (struct)
+- `LinkedIn.Uploads.Interface` (protocol)
+- `LinkedIn.Version` (struct)
+- `LinkedIn.Video` (struct)
+- `LinkedIn.Video.Finalize` (struct)
+- `LinkedIn.Video.Finalize.Request` (struct)
+- `LinkedIn.Video.ID` (struct)
+- `LinkedIn.Video.Initialize` (struct)
+- `LinkedIn.Video.Initialize.Request` (struct)
+- `LinkedIn.Video.Status` (struct)
+- `LinkedIn.Videos` (struct)
+- `LinkedIn.Videos.Interface` (protocol)
+
+### LinkedIn_Test_Support
+
+- `LinkedIn.API.Laws` (enum)
+
+## Operations
+
+### `LinkedIn.Organizations`
+
+- `access(_:)`: `GET /`
+- `retrieve(id:)`: `GET /`
+
+### `LinkedIn.Posts`
+
+- `create(_:)`: `POST /`
+- `list(_:)`: `GET /`
+
+### `LinkedIn.Tokens`
+
+- `exchange(_:)`: `POST /`
+
+### `LinkedIn.Uploads`
+
+- `send(to:_:)`: `PUT {address}`
+
+### `LinkedIn.Videos`
+
+- `initialize(_:)`: `POST /`
+- `finalize(_:)`: `POST /`
+- `retrieve(id:)`: `GET /{id}`
 
 ## Laws
 
-- `LinkedIn.API.router` prints `.tokens(.exchange(.code(code, redirect:, credential:)))` as `POST /oauth/v2/accessToken` with a form of `grant_type`, `code`, `redirect_uri`, `client_id` and `client_secret`, and `.refresh(token, credential:)` with `refresh_token` in place of the code and the redirect. A refresh token comes only to apps LinkedIn approved for one; its lifetime counts from the consent and a refresh does not extend it.
-- `.organizations(.access(query))` is `GET /rest/organizationAcls?q=roleAssignee&role=…&state=…`, and `.organizations(.retrieve(id:))` is `GET /rest/organizations/{id}`. `organizations.administered()` reads the Pages the member administers with an approved role, each with its name and vanity name. A role names its Page in `organization` or in `organizationTarget`.
-- `.videos(.initialize(.init(owner:size:)))` is `POST /rest/videos?action=initializeUpload` with `{"initializeUploadRequest": {…}}`, and its output is the upload in `value`: the video's URN, the upload's token and the parts in the byte ranges LinkedIn gives. `.videos(.finalize(.init(upload, tags:)))` is `POST /rest/videos?action=finalizeUpload` with the tags in the order of the parts, and has no output. `.videos(.retrieve(id:))` is `GET /rest/videos/{urn}`. Statuses are LinkedIn's own words, kept as strings.
-- `.posts(.create(.init(text:author:video:)))` is `POST /rest/posts`, public and published, with the text in LinkedIn's little text format (`LinkedIn.Post.commentary(_:)`: every reserved character escaped with a backslash, except a `#` that begins a word and stays a hashtag). Its output is the post's URN, read from `x-restli-id`; the answer writes it with 201 and no body. `LinkedIn.Post.ID.address` is the post's address on LinkedIn. `.posts(.list(.init(author:count:)))` is `GET /rest/posts?q=author&author=…&count=…&sortBy=CREATED` and gives the posts with the URN of their video.
-- A URN in a path or a query value is printed with every character escaped but the unreserved ones, as Rest.li 2.0 asks: `urn%3Ali%3Avideo%3AV`. It reads back as the same call. Each route has a test of its printed request.
-- `LinkedIn.Uploads.router` prints `.send(to: address, bytes)` as `PUT` to the address itself, with the bytes as `application/octet-stream`. Its output is the part's ETag; the answer writes it with 200 and no body.
-- A response with a status from 400 to 599 is `LinkedIn.Failure.refused` with LinkedIn's error and the status. The error is LinkedIn's `code` (or `serviceErrorCode`) and `message`, or an OAuth `error` and `error_description`; it is empty when the body is not LinkedIn's error, so the status is kept. Any other response is the operation's output; one its coder cannot read is `unreadable`. A send that throws is `unreachable`. Only a refusal can be written by an answer.
-- `LinkedIn.client(access:version:over:)` sends a call whose path begins with `/oauth/` to `https://www.linkedin.com` as it is, without the token and the version headers. It resolves every other call against `https://api.linkedin.com`, sets `Authorization: Bearer` and the token when there is one, and adds `LinkedIn-Version` with the version and `X-Restli-Protocol-Version: 2.0.0`. It throws when the token or the version cannot be a field value. No version is chosen for you.
-- In `LinkedIn Test Support`, `LinkedIn.API.served(_:)` and `LinkedIn.Uploads.served(_:)` are functions from a request to a response that answer with an implementation, `LinkedIn.API.holding(credential:pages:posts:)` and `LinkedIn.Uploads.holding` are implementations in memory, and `LinkedIn.API.Laws.reads(_:)` and `LinkedIn.API.Laws.answers(_:_:at:as:)` call http-router's laws with LinkedIn's root.
+- `LinkedIn.API.Laws.answers(_:_:at:as:)`
+- `LinkedIn.API.Laws.reads(_:)`
