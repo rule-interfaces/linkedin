@@ -3,6 +3,7 @@
     public import HTTP
     public import HTTP_Client
     public import IETF_RFC_3986
+    import IETF_RFC_6750
     public import IETF_RFC_9110
     public import LinkedIn
 
@@ -19,7 +20,13 @@
                 .header(IETF.RFC.`9110`.Field(name: LinkedIn.Version.field, value: try .init(version.description)))
                 .header(IETF.RFC.`9110`.Field(name: .init(unchecked: "X-Restli-Protocol-Version"), value: .init(unchecked: "2.0.0")))
             if let access {
-                rest = try rest.bearer(access)
+                let bearer: IETF.RFC.`6750`.Bearer
+                do throws(IETF.RFC.`6750`.Bearer.Error) {
+                    bearer = try IETF.RFC.`6750`.Bearer(token: access)
+                } catch {
+                    throw .invalidFieldValue(value: "", reason: error.description)
+                }
+                rest = try rest.bearer(bearer)
             }
             let routes: @Sendable (IETF.RFC.`9110`.Message.Request<[Byte]>) -> HTTP.Client = { [oauth, rest] request in
                 request.target.reference?.hasPrefix("/oauth/") == true ? oauth : rest
