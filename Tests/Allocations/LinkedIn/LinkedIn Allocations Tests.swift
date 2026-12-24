@@ -19,7 +19,7 @@
         @Test
         func `LinkedIn.Consent.address by hand`() {
             let consent = LinkedIn.Consent(client: "a", redirect: IETF.RFC.`3986`.URI(unchecked: "a"), state: "a", scopes: ["a"])
-            Self.record("LinkedIn.Consent.address", expected: 23) { Benchmark.consume(try? consent.address) }
+            Self.record("LinkedIn.Consent.address", expected: 23) { do { Benchmark.consume(try consent.address) } catch {} }
         }
 
         // CEILING: A URN holds its text, which is longer than a string keeps in place.
@@ -35,7 +35,7 @@
         func `LinkedIn.Organizations.administered() by hand`() {
             let organizations = LinkedIn.Organizations.holding([LinkedIn.Organization(id: 1, name: "a", vanity: "a")])
             Self.record("LinkedIn.Organizations.administered()", expected: 3) {
-                Benchmark.consume(try? await organizations.administered())
+                do { Benchmark.consume(try await organizations.administered()) } catch {}
             }
         }
 
