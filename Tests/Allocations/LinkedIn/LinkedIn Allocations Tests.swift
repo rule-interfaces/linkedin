@@ -1,6 +1,8 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import IETF_RFC_3986
     import LinkedIn
+    import LinkedIn_Test_Support
     import Testing
 
     extension Allocations {
@@ -10,6 +12,31 @@
         @Test
         func `LinkedIn.Post.ID.address by hand`() {
             Self.record("LinkedIn.Post.ID.address", expected: 5) { Benchmark.consume(Self.post.address) }
+        }
+
+        // CEILING: The address holds its text and the parts of the URI read from it; the form writes that
+        // text field by field, each name and value percent encoded.
+        @Test
+        func `LinkedIn.Consent.address by hand`() {
+            let consent = LinkedIn.Consent(client: "a", redirect: IETF.RFC.`3986`.URI(unchecked: "a"), state: "a", scopes: ["a"])
+            Self.record("LinkedIn.Consent.address", expected: 23) { Benchmark.consume(try? consent.address) }
+        }
+
+        // CEILING: A URN holds its text, which is longer than a string keeps in place.
+        @Test
+        func `LinkedIn.Organization.urn by hand`() {
+            let organization = LinkedIn.Organization(id: 1, name: "a", vanity: "a")
+            Self.record("LinkedIn.Organization.urn", expected: 1) { Benchmark.consume(organization.urn) }
+        }
+
+        // CEILING: The list it returns is one; the pages it is counted against make their own answer to the
+        // access query and the URN in it.
+        @Test
+        func `LinkedIn.Organizations.administered() by hand`() {
+            let organizations = LinkedIn.Organizations.holding([LinkedIn.Organization(id: 1, name: "a", vanity: "a")])
+            Self.record("LinkedIn.Organizations.administered()", expected: 3) {
+                Benchmark.consume(try? await organizations.administered())
+            }
         }
 
         // CEILING: A route holds its coder, and its literal path parts.

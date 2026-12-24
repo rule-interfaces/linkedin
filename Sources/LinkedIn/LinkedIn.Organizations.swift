@@ -28,7 +28,8 @@ extension LinkedIn.Organizations {
         let granted = try await access(LinkedIn.Organization.Access.Query(role: .administrator, state: .approved))
         var pages: [LinkedIn.Organization] = []
         pages.reserveCapacity(granted.elements.count)
-        for id in granted.elements.compactMap(\.id) {
+        for access in granted.elements {
+            guard let id = access.id else { continue }
             pages.append(try await retrieve(id: id))
         }
         return pages

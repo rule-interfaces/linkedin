@@ -23,7 +23,13 @@ extension LinkedIn {
 }
 
 extension LinkedIn.Organization {
-    public var urn: LinkedIn.URN { LinkedIn.URN(rawValue: "urn:li:organization:\(id)") }
+    public var urn: LinkedIn.URN {
+        var urn = "urn:li:organization:"
+        let number = id.description
+        urn.reserveCapacity(urn.utf8.count + number.utf8.count)
+        urn += number
+        return LinkedIn.URN(rawValue: urn)
+    }
 }
 
 extension LinkedIn.Organization.ID {
