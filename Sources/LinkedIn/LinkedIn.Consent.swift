@@ -1,9 +1,11 @@
 import Coder_Macros
 public import Form
 public import Form_Macros
+import Product_Macro
 
 extension LinkedIn {
     @Form
+    @Memberwise
     @frozen public struct Consent: Form.Coded, Hashable, Sendable {
         @Named("response_type")
         public var response: String
@@ -14,13 +16,6 @@ extension LinkedIn {
         public var state: String
         public var scope: String
 
-        public init(response: String, client: String, redirect: IETF.RFC.`3986`.URI, state: String, scope: String) {
-            self.response = response
-            self.client = client
-            self.redirect = redirect
-            self.state = state
-            self.scope = scope
-        }
     }
 }
 
